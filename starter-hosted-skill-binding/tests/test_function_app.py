@@ -110,6 +110,8 @@ def test_agent_is_endpointless_with_enforced_response_schema():
     assert "builtin_endpoints" not in config
     assert config["tools"] is False
     assert config["mcp"] is False
+    assert config["skills"] is False
+    assert config["system_tools"] == {"web_request": False}
     assert validate_response_contract(json.dumps(TRIAGE), config["response_schema"]) == TRIAGE
     with pytest.raises(ResponseSchemaValidationError):
         validate_response_contract(json.dumps({**TRIAGE, "urgency": "critical"}), config["response_schema"])
