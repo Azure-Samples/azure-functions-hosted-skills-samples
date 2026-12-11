@@ -15,7 +15,7 @@
     {"offset_minutes": -20, "result": "success", "app": "Outlook", "ip": "10.20.4.22", "location": "Seattle, US", "device": "fin-ws-22", "mfa": "session"}
   ],
   "j.chen": [
-    {"offset_minutes": -120, "result": "success", "app": "Microsoft 365", "ip": "198.51.100.17", "location": "Vancouver, CA", "device": "lt-jchen", "mfa": "approved"}
+    {"offset_minutes": -120, "result": "success", "app": "Microsoft 365", "ip": "203.0.113.17", "location": "Vancouver, CA", "device": "lt-jchen", "mfa": "approved"}
   ],
   "k.lee": [
     {"offset_minutes": -60, "result": "success", "app": "Outlook", "ip": "203.0.113.80", "location": "Seattle, US", "device": "lt-klee", "mfa": "approved"}

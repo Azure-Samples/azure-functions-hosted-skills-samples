@@ -88,16 +88,20 @@ def discover_templates() -> list[Path]:
 
 def check_sample_ips() -> None:
     log("static: repository-wide IPv4 scan")
-    if not shutil.which("git") or not (ROOT / ".git").exists():
-        print("WARNING: skipped; the scan needs git and a git checkout")
+    try:
+        files = run(["git", "ls-files", "-z"], cwd=ROOT, capture=True).split("\0")
+    except (OSError, StepFailed) as exc:
+        print(f"WARNING: skipped; cannot list tracked files: {exc}")
         return
-    files = run(["git", "ls-files", "-z"], cwd=ROOT, capture=True).split("\0")
     ipv4 = re.compile(r"(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?!\d|\.\d)")
     # Four-part version strings such as contentVersion "1.0.0.0" or pkg==1.2.3.4 are not addresses.
     version_prefix = re.compile(r"(?:version\W{0,4}|[=<>~!]=\s*)$", re.IGNORECASE)
     violations = []
     for name in filter(None, files):
-        data = (ROOT / name).read_bytes()
+        path = ROOT / name
+        if not path.is_file():
+            continue
+        data = path.read_bytes()
         if b"\0" in data:
             continue
         for line_number, line in enumerate(data.decode("utf-8", errors="replace").splitlines(), 1):
