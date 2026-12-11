@@ -17,7 +17,7 @@
     "first_seen": "2026-06-18",
     "source": "Contoso threat intel feed (sample)"
   },
-  "contoso-invoices.co": {
+  "contoso-invoices.example": {
     "type": "domain",
     "verdict": "malicious",
     "confidence": "high",

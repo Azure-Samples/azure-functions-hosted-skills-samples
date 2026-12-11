@@ -88,24 +88,27 @@ def discover_templates() -> list[Path]:
 
 def check_sample_ips() -> None:
     log("static: repository-wide IPv4 scan")
+    if not shutil.which("git") or not (ROOT / ".git").exists():
+        print("WARNING: skipped; the scan needs git and a git checkout")
+        return
     files = run(["git", "ls-files", "-z"], cwd=ROOT, capture=True).split("\0")
     ipv4 = re.compile(r"(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?!\d|\.\d)")
-    content_version = re.compile(r'"contentVersion"\s*:\s*"\d+(?:\.\d+){3}"')
-    documentation = [ipaddress.ip_network(network) for network in (
-        "192.0.2.0/24", "198.51.100.0/24", "203.0.113.0/24",
-    )]
+    # Four-part version strings such as contentVersion "1.0.0.0" or pkg==1.2.3.4 are not addresses.
+    version_prefix = re.compile(r"(?:version\W{0,4}|[=<>~!]=\s*)$", re.IGNORECASE)
     violations = []
     for name in filter(None, files):
         data = (ROOT / name).read_bytes()
         if b"\0" in data:
             continue
         for line_number, line in enumerate(data.decode("utf-8", errors="replace").splitlines(), 1):
-            for match in ipv4.finditer(content_version.sub("", line)):
+            for match in ipv4.finditer(line):
+                if version_prefix.search(line, 0, match.start()):
+                    continue
                 try:
                     address = ipaddress.IPv4Address(match.group())
                 except ipaddress.AddressValueError:
                     continue
-                if address.is_global and not any(address in network for network in documentation):
+                if address.is_global:
                     violations.append(f"{name}:{line_number}: {address}")
     if violations:
         raise StepFailed("real public IPv4 addresses must use RFC 5737 documentation ranges:\n"

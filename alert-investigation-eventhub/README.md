@@ -162,7 +162,7 @@ Investigation ALR-1001: malicious (high) severity=critical
   finance share \\fs-02\finance.
   - recommend isolate_host fin-ws-22 [immediate] executed=False
   - recommend block_indicator 192.0.2.47 [immediate] executed=False
-  - recommend block_indicator contoso-invoices.co [immediate] executed=False
+  - recommend block_indicator contoso-invoices.example [immediate] executed=False
   - recommend preserve_evidence fin-ws-22 [immediate] executed=False
   - recommend reset_credentials m.garcia [within_24h] executed=False
   ...
