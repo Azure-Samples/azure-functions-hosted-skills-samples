@@ -20,6 +20,8 @@ Security and operations alerts stream into Event Hubs, sometimes thousands per m
 
 This is the [security/operations alert investigation scenario](https://learn.microsoft.com/azure/azure-functions/functions-hosted-skills-scenarios#investigate-selected-events) at high volume as a runnable template. Run `azd up`, send the sample burst of alerts, and read the routing decisions and reports.
 
+Public-facing IPv4 addresses in the sample data use [RFC 5737 documentation ranges](https://www.rfc-editor.org/rfc/rfc5737). Their locations and threat-intelligence reputations are fictional, not claims about real hosts.
+
 ![Diagram of Event Hubs alerts passing through a function that uses fixed rules and Microsoft-Decision-1.1, followed by an incident queue and a hosted skill that uses a generative model to investigate selected incidents.](media/architecture.png)
 
 *Scenario overview adapted from [Investigate selected events](https://learn.microsoft.com/azure/azure-functions/functions-hosted-skills-scenarios#investigate-selected-events) on Microsoft Learn. The diagram below shows how this template implements it.*
@@ -159,8 +161,8 @@ Investigation ALR-1001: malicious (high) severity=critical
   uploaded a large volume of data to a known LockDrop C2 IP, and encrypted 1,842 files locally and on the mapped
   finance share \\fs-02\finance.
   - recommend isolate_host fin-ws-22 [immediate] executed=False
-  - recommend block_indicator 185.220.101.47 [immediate] executed=False
-  - recommend block_indicator contoso-invoices.co [immediate] executed=False
+  - recommend block_indicator 192.0.2.47 [immediate] executed=False
+  - recommend block_indicator contoso-invoices.example [immediate] executed=False
   - recommend preserve_evidence fin-ws-22 [immediate] executed=False
   - recommend reset_credentials m.garcia [within_24h] executed=False
   ...

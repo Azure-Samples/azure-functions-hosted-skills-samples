@@ -18,8 +18,8 @@
     "severity": "medium",
     "host": "lt-apatel",
     "user": "a.patel",
-    "description": "Cloud administrator a.patel signed in from Seattle, US and five hours later from Lagos, NG (102.89.34.12) after six denied MFA push requests. Six minutes after the Lagos sign-in, an Owner role assignment on the production subscription was created for the account.",
-    "evidence": {"previous_location": "Seattle, US", "new_location": "Lagos, NG", "new_ip": "102.89.34.12", "mfa_denied_before_success": 6, "follow_up_activity": "Owner role assignment on sub-contoso-prod"}
+    "description": "Cloud administrator a.patel signed in from Seattle, US and five hours later from Lagos, NG (198.51.100.12) after six denied MFA push requests. Six minutes after the Lagos sign-in, an Owner role assignment on the production subscription was created for the account.",
+    "evidence": {"previous_location": "Seattle, US", "new_location": "Lagos, NG", "new_ip": "198.51.100.12", "mfa_denied_before_success": 6, "follow_up_activity": "Owner role assignment on sub-contoso-prod"}
   },
   {
     "alert_id": "ALR-1003",
@@ -107,6 +107,6 @@
     "host": "mail-gw",
     "user": "k.lee",
     "description": "A credential-phishing email to k.lee was detected by the mail gateway sandbox and quarantined before delivery. The user never received it and no link was clicked.",
-    "evidence": {"sender": "no-reply@m1crosoft-support.co", "action": "quarantined", "delivered": false, "clicks": 0}
+    "evidence": {"sender": "no-reply@m1crosoft-support.example", "action": "quarantined", "delivered": false, "clicks": 0}
   }
 ]

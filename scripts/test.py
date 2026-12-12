@@ -12,7 +12,7 @@ Usage (from the repository root):
 
 Levels are cumulative:
 
-    static  Bicep compiles; hosted skill files and tools load with the runtime.
+    static  No real public IPv4 literals in tracked files; Bicep compiles; skills and tools load.
     unit    pytest in <template>/tests.
     local   func start against Azurite; every hosted skill registers as a function.
     deploy  azd up, then <template>/scripts/demo.py e2e against Azure. Creates billable resources.
@@ -23,8 +23,10 @@ Each template gets its own virtual environment in <template>/.venv.
 from __future__ import annotations
 
 import argparse
+import ipaddress
 import json
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -82,6 +84,40 @@ def run(cmd: list[str], cwd: Path, env: dict[str, str] | None = None, capture: b
 
 def discover_templates() -> list[Path]:
     return sorted(p.parent for p in ROOT.glob("*/azure.yaml"))
+
+
+def check_sample_ips() -> None:
+    log("static: repository-wide IPv4 scan")
+    try:
+        files = run(["git", "ls-files", "-z"], cwd=ROOT, capture=True).split("\0")
+    except (OSError, StepFailed) as exc:
+        print(f"WARNING: skipped; cannot list tracked files: {exc}")
+        return
+    ipv4 = re.compile(r"(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?!\d|\.\d)")
+    # Four-part version strings such as contentVersion "1.0.0.0" or pkg==1.2.3.4 are not addresses.
+    version_prefix = re.compile(r"(?:version\W{0,4}|[=<>~!]=\s*)$", re.IGNORECASE)
+    violations = []
+    for name in filter(None, files):
+        path = ROOT / name
+        if not path.is_file():
+            continue
+        data = path.read_bytes()
+        if b"\0" in data:
+            continue
+        for line_number, line in enumerate(data.decode("utf-8", errors="replace").splitlines(), 1):
+            for match in ipv4.finditer(line):
+                if version_prefix.search(line, 0, match.start()):
+                    continue
+                try:
+                    address = ipaddress.IPv4Address(match.group())
+                except ipaddress.AddressValueError:
+                    continue
+                if address.is_global:
+                    violations.append(f"{name}:{line_number}: {address}")
+    if violations:
+        raise StepFailed("real public IPv4 addresses must use RFC 5737 documentation ranges:\n"
+                         + "\n".join(violations))
+    print("no real public IPv4 address literals in tracked files")
 
 
 def venv_python(template: Path) -> Path:
@@ -215,6 +251,11 @@ def main() -> int:
         templates = [by_name[n] for n in args.template]
 
     depth = LEVELS.index(args.level)
+    try:
+        check_sample_ips()
+    except StepFailed as exc:
+        print(f"FAILED: {exc}", file=sys.stderr)
+        return 1
     failures = []
     for template in templates:
         print(f"\n######## {template.name} (level: {args.level})")

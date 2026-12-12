@@ -41,7 +41,7 @@ def report(**overrides):
         "affected_entities": ["fin-ws-22", "m.garcia"],
         "timeline": [{"time": AS_OF, "event": "vssadmin delete shadows"}],
         "evidence": ["vssadmin.exe delete shadows /all /quiet"],
-        "indicators": ["185.220.101.47"],
+        "indicators": ["192.0.2.47"],
         "recommended_containment": [
             {"action": "isolate_host", "target": "fin-ws-22", "reason": "Active encryption", "urgency": "immediate"}
         ],
@@ -70,8 +70,8 @@ def test_lookback_filters_old_events():
 
 
 def test_threat_intel():
-    assert lookup_threat_intel("185.220.101.47")["verdict"] == "malicious"
-    assert lookup_threat_intel("8.8.8.8")["verdict"] == "unknown"
+    assert lookup_threat_intel("192.0.2.47")["verdict"] == "malicious"
+    assert lookup_threat_intel("203.0.113.8")["verdict"] == "unknown"
 
 
 def test_containment_is_always_refused():
