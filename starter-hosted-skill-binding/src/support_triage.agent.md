@@ -1,6 +1,33 @@
 ---
 name: Support Triage
 description: Categorizes a support message and drafts a first reply when application code invokes it.
+tools: false
+mcp: false
+skills: false
+system_tools:
+  web_request: false
+response_schema:
+  type: object
+  additionalProperties: false
+  required: [category, urgency, sentiment, summary, suggested_reply]
+  properties:
+    category:
+      type: string
+      enum: [billing, shipping, product_issue, account, feedback, other]
+    urgency:
+      type: string
+      enum: [high, medium, low]
+    sentiment:
+      type: string
+      enum: [positive, neutral, negative]
+    summary:
+      type: string
+      minLength: 1
+      maxLength: 2000
+    suggested_reply:
+      type: string
+      minLength: 1
+      maxLength: 2000
 ---
 
 You triage customer support messages for a small online store. Application code
