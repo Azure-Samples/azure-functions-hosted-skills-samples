@@ -12,7 +12,8 @@ Usage (from the repository root):
 
 Levels are cumulative:
 
-    static  No real public IPv4 literals in tracked files; Bicep compiles; skills and tools load.
+    static  No real public IPv4 literals in tracked files; Bicep compiles; Cognitive Services
+            accounts disable key auth; skills and tools load.
     unit    pytest in <template>/tests.
     local   func start against Azurite; every hosted skill registers as a function.
     deploy  azd up, then <template>/scripts/demo.py e2e against Azure. Creates billable resources.
@@ -137,9 +138,33 @@ def venv_python(template: Path) -> Path:
     return python
 
 
+def _arm_resources(node: object):
+    if isinstance(node, dict):
+        if isinstance(node.get("type"), str):
+            yield node
+        for value in node.values():
+            yield from _arm_resources(value)
+    elif isinstance(node, list):
+        for value in node:
+            yield from _arm_resources(value)
+
+
+def check_key_auth_disabled(compiled: str) -> None:
+    log("static: Cognitive Services accounts disable key auth")
+    accounts = [r for r in _arm_resources(json.loads(compiled))
+                if r["type"].lower() == "microsoft.cognitiveservices/accounts"]
+    enabled = [str(r.get("name")) for r in accounts
+               if (r.get("properties") or {}).get("disableLocalAuth") is not True]
+    if enabled:
+        raise StepFailed("Microsoft.CognitiveServices/accounts must set properties.disableLocalAuth: true: "
+                         + ", ".join(enabled))
+    print(f"{len(accounts)} account(s) set disableLocalAuth: true")
+
+
 def static(template: Path, python: Path) -> list[str]:
     log("static: bicep build")
-    run(["az", "bicep", "build", "--file", "infra/main.bicep", "--stdout"], cwd=template, capture=True)
+    compiled = run(["az", "bicep", "build", "--file", "infra/main.bicep", "--stdout"], cwd=template, capture=True)
+    check_key_auth_disabled(compiled)
     log("static: hosted skills and tools")
     out = run([str(python), "-c", STATIC_CHECK, str(template / "src")], cwd=template / "src", capture=True)
     info = json.loads(out.strip().splitlines()[-1])
